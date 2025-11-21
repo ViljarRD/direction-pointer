@@ -1,39 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="no">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Direction Pointer</title>
+  <title>Hvor er Ishavskatedralen?</title>
+
   <style>
     body {
-      font-family: sans-serif;
+      background: #ffffff;
+      color: #b00000; /* deep red */
+      font-family: 'Arial', sans-serif;
       text-align: center;
-      margin-top: 40px;
+      padding: 20px;
     }
+
+    h1 {
+      font-size: 2rem;
+      margin-top: 30px;
+      color: #b00000;
+    }
+
+    p {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
     #arrow {
-      width: 150px;
-      height: 150px;
+      width: 180px;
+      height: 180px;
       margin: 40px auto;
       transition: transform 0.1s linear;
+      filter: drop-shadow(0 0 8px rgba(0,0,0,0.2));
     }
+
     button {
-      padding: 12px 20px;
+      padding: 14px 24px;
       font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #b00000;
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #cc0000;
     }
   </style>
 </head>
+
 <body>
 
-<h2>Pointing to Target Location</h2>
-<p>Target: 69.64806597405313, 18.987487115568396</p>
+<h1>Hvor er Ishavskatedralen?</h1>
+<p>Pek telefonen i riktig retning</p>
 
-<button id="enableBtn">Enable Compass</button>
+<button id="enableBtn">Aktiver kompass</button>
 
-<!-- Clean inline SVG arrow -->
-<img id="arrow" 
+<!-- Red arrow -->
+<img id="arrow"
      src="data:image/svg+xml;utf8,
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
-  <polygon points='50,0 0,100 50,75 100,100' fill='red'/>
+  <polygon points='50,0 0,100 50,75 100,100' fill='%23b00000'/>
 </svg>" />
 
 <script>
@@ -71,7 +100,6 @@ navigator.geolocation.watchPosition(pos => {
 });
 
 function enableCompass() {
-    // iOS: request permission
     if (typeof DeviceOrientationEvent !== "undefined" &&
         typeof DeviceOrientationEvent.requestPermission === "function") {
 
@@ -79,17 +107,15 @@ function enableCompass() {
             if (response === "granted") {
                 window.addEventListener("deviceorientation", e => {
                     if (e.webkitCompassHeading) {
-                        heading = e.webkitCompassHeading; // iOS
+                        heading = e.webkitCompassHeading;
                     } else {
-                        heading = 360 - e.alpha; // Android
+                        heading = 360 - e.alpha;
                     }
                     updateArrow();
                 });
             }
         });
-
     } else {
-        // Android & others
         window.addEventListener("deviceorientationabsolute", e => {
             heading = 360 - e.alpha;
             updateArrow();
