@@ -1,341 +1,104 @@
 <!DOCTYPE html>
-<html lang="en-US">
-	<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta charset="utf-8" />
-		<title>
-		</title>
-		<style>
-			body { font-family:Calibri; font-size:12pt }
-			p { margin:0pt }
-@media (max-width: 900px) { 
-img { 
-   max-width: 100%;
-   height: auto;
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction Pointer</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      margin-top: 40px;
+    }
+    #arrow {
+      width: 150px;
+      height: 150px;
+      margin: 40px auto;
+      transition: transform 0.1s linear;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Pointing to Target Location</h2>
+<p>Target: 69.64806597405313, 18.987487115568396</p>
+
+<button id="enableBtn">Enable Compass</button>
+
+<!-- Clean inline SVG arrow -->
+<img id="arrow" 
+     src="data:image/svg+xml;utf8,
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <polygon points='50,0 0,100 50,75 100,100' fill='red'/>
+</svg>" />
+
+<script>
+const targetLat = 69.64806597405313;
+const targetLon = 18.987487115568396;
+
+let heading = 0;
+let userLat = null;
+let userLon = null;
+
+function degToRad(d) { return d * Math.PI / 180; }
+function radToDeg(r) { return r * 180 / Math.PI; }
+
+function calculateBearing(lat1, lon1, lat2, lon2) {
+    const dLon = degToRad(lon2 - lon1);
+    const y = Math.sin(dLon) * Math.cos(degToRad(lat2));
+    const x = Math.cos(degToRad(lat1))*Math.sin(degToRad(lat2)) -
+              Math.sin(degToRad(lat1))*Math.cos(degToRad(lat2))*Math.cos(dLon);
+    return (radToDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-.table-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+function updateArrow() {
+    if (userLat === null || userLon === null) return;
+
+    const bearing = calculateBearing(userLat, userLon, targetLat, targetLon);
+    const diff = bearing - heading;
+
+    document.getElementById("arrow").style.transform = `rotate(${diff}deg)`;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
+navigator.geolocation.watchPosition(pos => {
+    userLat = pos.coords.latitude;
+    userLon = pos.coords.longitude;
+    updateArrow();
+});
+
+function enableCompass() {
+    // iOS: request permission
+    if (typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function") {
+
+        DeviceOrientationEvent.requestPermission().then(response => {
+            if (response === "granted") {
+                window.addEventListener("deviceorientation", e => {
+                    if (e.webkitCompassHeading) {
+                        heading = e.webkitCompassHeading; // iOS
+                    } else {
+                        heading = 360 - e.alpha; // Android
+                    }
+                    updateArrow();
+                });
+            }
+        });
+
+    } else {
+        // Android & others
+        window.addEventListener("deviceorientationabsolute", e => {
+            heading = 360 - e.alpha;
+            updateArrow();
+        });
+    }
 }
 
-td, th {
-    padding: 8px;
-    text-align: left;
-    border: 1px solid #ddd;
-}
-}	
+document.getElementById("enableBtn").addEventListener("click", enableCompass);
+</script>
 
-
-		</style>
-	</head>
-	<body>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;!DOCTYPE html&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;html&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;head&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0; </span><span style="font-family:Helvetica">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0; </span><span style="font-family:Helvetica">&lt;title&gt;Direction Pointer&lt;/title&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0; </span><span style="font-family:Helvetica">&lt;style&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">body {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">font-family: sans-serif;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">text-align: center;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">margin-top: 40px;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">#arrow {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">width: 150px;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">height: 150px;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">margin: 40px auto;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">transition: transform 0.1s linear;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">button {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">padding: 12px 20px;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">font-size: 18px;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0; </span><span style="font-family:Helvetica">&lt;/style&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;/head&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;body&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;h2&gt;Pointing to Target Location&lt;/h2&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;p&gt;Target: 69.64806597405313, 18.987487115568396&lt;/p&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;button id="enableBtn"&gt;Enable Compass&lt;/button&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;img id="arrow" src="data:image/svg+xml;utf8,</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;polygon points='50,0 0,100 50,75 100,100' fill='red'/&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;/svg&gt;" /&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;script&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">const targetLat = 69.64806597405313;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">const targetLon = 18.987487115568396;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">let heading = 0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">let userLat = null;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">let userLon = null;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">function degToRad(d) { return d * Math.PI / 180; }</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">function radToDeg(r) { return r * 180 / Math.PI; }</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">function calculateBearing(lat1, lon1, lat2, lon2) {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">const dLon = degToRad(lon2 - lon1);</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">const y = Math.sin(dLon) * Math.cos(degToRad(lat2));</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">const x = Math.cos(degToRad(lat1))*Math.sin(degToRad(lat2)) -</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">Math.sin(degToRad(lat1))*Math.cos(degToRad(lat2))*Math.cos(dLon);</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">return (radToDeg(Math.atan2(y, x)) + 360) % 360;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">function updateArrow() {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">if (userLat === null || userLon === null) return;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">const bearing = calculateBearing(userLat, userLon, targetLat, targetLon);</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">const diff = bearing - heading;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">document.getElementById("arrow").style.transform = `rotate(${diff}deg)`;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">navigator.geolocation.watchPosition(pos =&gt; {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">userLat = pos.coords.latitude;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">userLon = pos.coords.longitude;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">updateArrow();</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">});</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">function enableCompass() {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">// iOS requires permission</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">if (typeof DeviceOrientationEvent !== "undefined" &amp;&amp; </span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">typeof DeviceOrientationEvent.requestPermission === "function") {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">DeviceOrientationEvent.requestPermission().then(response =&gt; {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">if (response === "granted") {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">window.addEventListener("deviceorientation", e =&gt; {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">if (e.webkitCompassHeading) {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">heading = e.webkitCompassHeading; // iOS</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">} else {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">heading = 360 - e.alpha; // Android fallback</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">updateArrow();</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">});</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">});</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">} else {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">// Android or desktop</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">window.addEventListener("deviceorientationabsolute", e =&gt; {</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">heading = 360 - e.alpha;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">updateArrow();</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">});</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;&#xa0;&#xa0; </span><span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">}</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">document.getElementById("enableBtn").addEventListener("click", enableCompass);</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;/script&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&#xa0;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;/body&gt;</span>
-			</p>
-			<p style="widows:0; orphans:0">
-				<span style="font-family:Helvetica">&lt;/html&gt;</span>
-			</p>
-	<p style="bottom: 10px; right: 10px; position: absolute;"><a href="https://wordtohtml.net/?utm_source=wth_free_doc_conversion_link&utm_medium=external" target="_blank" style="font-size:11px; color: #d0d0d0">Converted to HTML with WordToHTML.net</a><span style="font-size:11px; color: #d0d0d0"> | </span><a href="https://documentconverter.pro/?utm_source=wth_free_doc_conversion_link&utm_medium=external" target="_blank" style="font-size:11px; color: #d0d0d0">Document Converter for Windows</a></p>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4581d6a58cf94e929fad52deda295622","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
